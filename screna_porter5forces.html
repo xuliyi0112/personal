@@ -1,0 +1,506 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Screna AI — 波特五力分析</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0e0f11;
+    --surface: #16181c;
+    --surface2: #1e2026;
+    --border: rgba(255,255,255,0.07);
+    --border-hover: rgba(255,255,255,0.18);
+    --text: #e8e6e0;
+    --muted: #7a7870;
+    --accent-high: #e85d3a;
+    --accent-mid: #e8a83a;
+    --accent-low: #3aace8;
+    --accent-center: #c8d4e0;
+    --high-bg: rgba(232,93,58,0.08);
+    --mid-bg: rgba(232,168,58,0.08);
+    --low-bg: rgba(58,172,232,0.08);
+    --center-bg: rgba(200,212,224,0.06);
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Instrument Sans', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 48px 24px 72px;
+  }
+
+  .header {
+    text-align: center;
+    margin-bottom: 52px;
+  }
+
+  .header-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .header h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.15;
+  }
+
+  .header h1 em {
+    font-style: italic;
+    color: var(--muted);
+  }
+
+  /* Legend */
+  .legend {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 44px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+  }
+  .legend-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+  }
+
+  /* Main grid */
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    grid-template-rows: 1fr 220px 1fr;
+    gap: 12px;
+    width: 100%;
+    max-width: 860px;
+  }
+
+  /* Force card */
+  .force-card {
+    border-radius: 16px;
+    border: 1px solid var(--border);
+    padding: 24px;
+    cursor: pointer;
+    transition: border-color 0.2s, transform 0.2s, background 0.2s;
+    position: relative;
+    overflow: hidden;
+  }
+  .force-card::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transition: opacity 0.3s;
+    border-radius: 16px;
+  }
+  .force-card:hover { transform: scale(1.02); border-color: var(--border-hover); }
+  .force-card:hover::before { opacity: 1; }
+
+  .force-card.high { background: var(--high-bg); }
+  .force-card.high::before { background: rgba(232,93,58,0.06); }
+  .force-card.high:hover { border-color: rgba(232,93,58,0.4); }
+
+  .force-card.mid { background: var(--mid-bg); }
+  .force-card.mid::before { background: rgba(232,168,58,0.06); }
+  .force-card.mid:hover { border-color: rgba(232,168,58,0.4); }
+
+  .force-card.low { background: var(--low-bg); }
+  .force-card.low::before { background: rgba(58,172,232,0.06); }
+  .force-card.low:hover { border-color: rgba(58,172,232,0.4); }
+
+  /* Grid positions */
+  .force-top    { grid-column: 2; grid-row: 1; }
+  .force-left   { grid-column: 1; grid-row: 2; align-self: center; }
+  .force-right  { grid-column: 3; grid-row: 2; align-self: center; }
+  .force-bottom { grid-column: 2; grid-row: 3; }
+  .center       { grid-column: 2; grid-row: 2; }
+
+  /* Card content */
+  .card-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+  }
+  .card-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+  .threat-badge {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    padding: 3px 9px;
+    border-radius: 20px;
+    letter-spacing: 0.08em;
+    font-weight: 500;
+  }
+  .badge-high { background: rgba(232,93,58,0.18); color: #e85d3a; }
+  .badge-mid  { background: rgba(232,168,58,0.15); color: #e8a83a; }
+  .badge-low  { background: rgba(58,172,232,0.15); color: #3aace8; }
+
+  .card-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 17px;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .card-subtitle {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+    margin-bottom: 14px;
+  }
+
+  .card-points {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .card-points li {
+    font-size: 12px;
+    color: var(--text);
+    opacity: 0.75;
+    padding-left: 14px;
+    position: relative;
+    line-height: 1.5;
+  }
+  .card-points li::before {
+    content: '—';
+    position: absolute;
+    left: 0;
+    color: var(--muted);
+    font-size: 10px;
+  }
+
+  /* Meter bar */
+  .meter {
+    margin-top: 16px;
+    height: 3px;
+    background: rgba(255,255,255,0.06);
+    border-radius: 2px;
+    overflow: hidden;
+  }
+  .meter-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.6s cubic-bezier(0.4,0,0.2,1);
+  }
+  .high .meter-fill  { background: #e85d3a; width: 80%; }
+  .mid .meter-fill   { background: #e8a83a; width: 55%; }
+  .low .meter-fill   { background: #3aace8; width: 25%; }
+
+  /* Center node */
+  .center {
+    background: var(--center-bg);
+    border: 1px solid rgba(200,212,224,0.15);
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 24px 16px;
+    position: relative;
+  }
+  .center-logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 22px;
+    color: var(--text);
+    margin-bottom: 8px;
+    letter-spacing: -0.02em;
+  }
+  .center-logo span { color: var(--muted); font-style: italic; }
+  .center-desc {
+    font-size: 10px;
+    color: var(--muted);
+    line-height: 1.6;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.03em;
+  }
+
+  /* Connector lines via pseudo-element on grid container */
+  .connectors {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  /* Arrow decorations on cards facing center */
+  .arrow-indicator {
+    position: absolute;
+    font-size: 16px;
+    color: var(--muted);
+    opacity: 0.3;
+    transition: opacity 0.2s;
+  }
+  .force-top .arrow-indicator    { bottom: -2px; left: 50%; transform: translateX(-50%); }
+  .force-bottom .arrow-indicator { top: -2px; left: 50%; transform: translateX(-50%) rotate(180deg); }
+  .force-left .arrow-indicator   { right: -2px; top: 50%; transform: translateY(-50%) rotate(90deg); }
+  .force-right .arrow-indicator  { left: -2px; top: 50%; transform: translateY(-50%) rotate(-90deg); }
+  .force-card:hover .arrow-indicator { opacity: 0.7; }
+
+  /* Summary row */
+  .summary {
+    margin-top: 40px;
+    max-width: 860px;
+    width: 100%;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .summary-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 20px 22px;
+  }
+  .summary-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    letter-spacing: 0.15em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .summary-title {
+    font-family: 'DM Serif Display', serif;
+    font-size: 15px;
+    color: var(--text);
+    margin-bottom: 8px;
+    line-height: 1.3;
+  }
+  .summary-body {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .summary-body strong { color: #e85d3a; font-weight: 500; }
+
+  /* Hover expand detail panel */
+  .detail-panel {
+    display: none;
+    margin-top: 8px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.7;
+    animation: fadeIn 0.2s ease;
+  }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+  .force-card.expanded .detail-panel { display: block; }
+  .force-card.expanded { transform: none !important; }
+
+  .expand-hint {
+    font-family: 'DM Mono', monospace;
+    font-size: 10px;
+    color: var(--muted);
+    margin-top: 10px;
+    opacity: 0.5;
+    letter-spacing: 0.05em;
+  }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="header-label">Porter's Five Forces · 竞争格局分析</p>
+  <h1>Screna AI <em>市场竞争力评估</em></h1>
+</div>
+
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#e85d3a"></div>高威胁</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e8a83a"></div>中等威胁</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#3aace8"></div>低威胁</div>
+</div>
+
+<div class="grid" style="position:relative;">
+
+  <!-- TOP: 潜在进入者 -->
+  <div class="force-card high force-top" onclick="toggleCard(this)">
+    <div class="card-top-row">
+      <span class="card-number">01</span>
+      <span class="threat-badge badge-high">高威胁</span>
+    </div>
+    <div class="card-title">潜在进入者</div>
+    <div class="card-subtitle">大平台随时可以复制方向</div>
+    <ul class="card-points">
+      <li>Sonara / AIApply 往下游加辅导层</li>
+      <li>Pathrise 往上游加代投功能</li>
+      <li>LinkedIn / 招聘平台生态碾压</li>
+    </ul>
+    <div class="meter"><div class="meter-fill"></div></div>
+    <div class="detail-panel">
+      壁垒不高：代投技术本身不难复制，面试辅导的人工层也可快速搭建。Screna 的护城河在于运营质量——导师库精准度、AI coach 指引、群组响应速度——这些可被复制，但需要时间。<strong style="color:#e85d3a">时间窗口是关键先发优势。</strong>
+    </div>
+    <div class="arrow-indicator">↓</div>
+    <p class="expand-hint">点击展开详情</p>
+  </div>
+
+  <!-- LEFT: 供应商议价 -->
+  <div class="force-card mid force-left" onclick="toggleCard(this)">
+    <div class="card-top-row">
+      <span class="card-number">02</span>
+      <span class="threat-badge badge-mid">中等威胁</span>
+    </div>
+    <div class="card-title">供应商<br>议价能力</div>
+    <div class="card-subtitle">导师脱媒是核心风险</div>
+    <ul class="card-points">
+      <li>AI 基础设施：低威胁，可切换</li>
+      <li>导师：发现可绕平台直接收学员</li>
+      <li>解法：让平台比平台外更轻松赚钱</li>
+    </ul>
+    <div class="meter"><div class="meter-fill"></div></div>
+    <div class="detail-panel">
+      导师脱媒是所有导师平台的通病。Prepfully 同样面临这个问题。解法是让平台本身产生不可替代的价值：AI coach 的配合、用户引流、群组运营——让导师在平台上比在平台外赚得更轻松，而不只是靠抽成绑定。
+    </div>
+    <div class="arrow-indicator">↓</div>
+    <p class="expand-hint">点击展开详情</p>
+  </div>
+
+  <!-- CENTER -->
+  <div class="center">
+    <div class="center-logo">Screna <span>AI</span></div>
+    <div class="center-desc">
+      代投简历<br>
+      面试后导师辅导<br>
+      AI coach 全程指引<br>
+      真人群组实时支持
+    </div>
+  </div>
+
+  <!-- RIGHT: 买家议价 -->
+  <div class="force-card mid force-right" onclick="toggleCard(this)">
+    <div class="card-top-row">
+      <span class="card-number">03</span>
+      <span class="threat-badge badge-mid">中等威胁</span>
+    </div>
+    <div class="card-title">买家<br>议价能力</div>
+    <div class="card-subtitle">焦虑高但预算有限</div>
+    <ul class="card-points">
+      <li>应届生预算敏感，替代路径多</li>
+      <li>社群口碑传播极快（小红书/微信）</li>
+      <li>前50个用户决定后500个转化率</li>
+    </ul>
+    <div class="meter"><div class="meter-fill"></div></div>
+    <div class="detail-panel">
+      目标用户求职焦虑高、付费意愿强，但对价格敏感。华人早职群体习惯社群推荐，口碑在微信群、小红书的传播速度极快——正面和负面都是。这意味着早期用户体验质量必须被严格保证，它决定了后续增长的基础。
+    </div>
+    <div class="arrow-indicator">↓</div>
+    <p class="expand-hint">点击展开详情</p>
+  </div>
+
+  <!-- BOTTOM: 替代品 -->
+  <div class="force-card high force-bottom" onclick="toggleCard(this)">
+    <div class="card-top-row">
+      <span class="card-number">04</span>
+      <span class="threat-badge badge-high">高威胁</span>
+    </div>
+    <div class="card-title">替代品威胁</div>
+    <div class="card-subtitle">用户"自己搞定"的惰性路径</div>
+    <ul class="card-points">
+      <li>自己海投 + 不做面试准备（零成本）</li>
+      <li>留学/求职中介（华人群体惯用）</li>
+      <li>学校 career center / 校友网络</li>
+      <li>按小时付费的独立 career coach</li>
+    </ul>
+    <div class="meter"><div class="meter-fill"></div></div>
+    <div class="detail-panel">
+      替代品的共同弱点：要么没有 AI 效率（自己投），要么没有专业度（学校），要么太贵且没有系统性（独立 coach）。Screna 的叙事核心是：帮你把简历投出去，拿到面试，然后不让你白白浪费这个机会。这个价值主张如果讲清楚，替代品吸引力会下降。
+    </div>
+    <div class="arrow-indicator">↓</div>
+    <p class="expand-hint">点击展开详情</p>
+  </div>
+
+</div>
+
+<!-- Row 3 placeholder for bottom card spacing -->
+
+<!-- 现有竞争者单独放在下方 -->
+<div style="max-width:860px;width:100%;margin-top:12px;">
+  <div class="force-card low" onclick="toggleCard(this)" style="grid-column:unset;grid-row:unset;">
+    <div class="card-top-row">
+      <span class="card-number">05</span>
+      <span class="threat-badge badge-low">低威胁（当前）</span>
+    </div>
+    <div class="card-title">现有竞争者</div>
+    <div class="card-subtitle">直接竞品几乎不存在，威胁来自用户行为惯性</div>
+    <ul class="card-points" style="flex-direction:row;flex-wrap:wrap;gap:8px 24px;">
+      <li>Scale.jobs — 人工层在申请前段，非面试阶段</li>
+      <li>Pathrise — 有面试辅导但不代投</li>
+      <li>Exponent — 无代投，Practice→Support 断层明显</li>
+      <li>Sonara / AIApply — 只投递，面试后缺席</li>
+    </ul>
+    <div class="meter"><div class="meter-fill"></div></div>
+    <div class="detail-panel">
+      代投 + 面试后人工辅导这个组合，目前市场上没有人干净地做。真正的竞争不是来自正面竞争者，而是用户的"自己搞定"惰性被打破的门槛。低威胁不代表永远低——潜在进入者随时可以进入这个空白。
+    </div>
+    <p class="expand-hint">点击展开详情</p>
+  </div>
+</div>
+
+<!-- Summary -->
+<div class="summary">
+  <div class="summary-card">
+    <div class="summary-label">最需防御的两个力</div>
+    <div class="summary-title">潜在进入者 + 替代品</div>
+    <div class="summary-body">
+      大玩家随时可以复制方向，用户的"自己搞定"惯性始终存在。护城河不在技术，在于<strong>导师网络质量 + 用户成功率口碑积累</strong>。
+    </div>
+  </div>
+  <div class="summary-card">
+    <div class="summary-label">核心护城河路径</div>
+    <div class="summary-title">时间窗口 × 社群口碑</div>
+    <div class="summary-body">
+      前期快速积累导师库质量 + 用户成功案例。华人社群口碑传播极快，<strong>前50个用户的体验决定后500个的转化</strong>。这个逻辑要嵌入产品设计里。
+    </div>
+  </div>
+</div>
+
+<script>
+function toggleCard(card) {
+  const panel = card.querySelector('.detail-panel');
+  const hint = card.querySelector('.expand-hint');
+  if (!panel) return;
+  const isExpanded = card.classList.contains('expanded');
+  // collapse all
+  document.querySelectorAll('.force-card.expanded').forEach(c => {
+    c.classList.remove('expanded');
+    const h = c.querySelector('.expand-hint');
+    if (h) h.textContent = '点击展开详情';
+  });
+  if (!isExpanded) {
+    card.classList.add('expanded');
+    if (hint) hint.textContent = '点击收起';
+  }
+}
+</script>
+</body>
+</html>
